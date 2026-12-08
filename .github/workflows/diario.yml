@@ -1,0 +1,32 @@
+name: Actualizar Precios Supermercados
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ejecutar buscador de precios
+        run: python actualizar_precios.py
+
+      - name: Guardar precios.json
+        run: |
+          git config user.name "SmartCesta Bot"
+          git config user.email "bot@smartcesta.local"
+          git add precios.json
+          git commit -m "Actualización diaria de precios" || exit 0
+          git push
