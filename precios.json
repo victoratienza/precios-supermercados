@@ -1,0 +1,272 @@
+{
+  "actualizado": "2026-12-08 09:55 UTC",
+  "codigo_postal": "46003",
+  "catalogo": {
+    "pollo": {
+      "name": "Pechuga de pollo",
+      "unit": "kg",
+      "packSize": 1.0,
+      "prices": {
+        "Mercadona": {
+          "white": 6.32,
+          "brand": 7.9
+        },
+        "Consum": {
+          "white": 6.51,
+          "brand": 8.14
+        },
+        "Carrefour": {
+          "white": 6.64,
+          "brand": 8.5
+        }
+      }
+    },
+    "ternera": {
+      "name": "Carne picada ternera",
+      "unit": "kg",
+      "packSize": 0.5,
+      "prices": {
+        "Mercadona": {
+          "white": 5.1,
+          "brand": 6.38
+        },
+        "Consum": {
+          "white": 5.25,
+          "brand": 6.56
+        },
+        "Carrefour": {
+          "white": 5.36,
+          "brand": 6.86
+        }
+      }
+    },
+    "merluza": {
+      "name": "Filetes de merluza",
+      "unit": "kg",
+      "packSize": 0.4,
+      "prices": {
+        "Mercadona": {
+          "white": 4.85,
+          "brand": 6.06
+        },
+        "Consum": {
+          "white": 5.0,
+          "brand": 6.25
+        },
+        "Carrefour": {
+          "white": 5.1,
+          "brand": 6.53
+        }
+      }
+    },
+    "huevos": {
+      "name": "Huevos camperos/L",
+      "unit": "docena",
+      "packSize": 12,
+      "prices": {
+        "Mercadona": {
+          "white": 2.6,
+          "brand": 3.25
+        },
+        "Consum": {
+          "white": 2.68,
+          "brand": 3.35
+        },
+        "Carrefour": {
+          "white": 2.73,
+          "brand": 3.49
+        }
+      }
+    },
+    "leche": {
+      "name": "Leche semidesnatada",
+      "unit": "L",
+      "packSize": 1.0,
+      "prices": {
+        "Mercadona": {
+          "white": 0.9,
+          "brand": 1.12
+        },
+        "Consum": {
+          "white": 0.93,
+          "brand": 1.16
+        },
+        "Carrefour": {
+          "white": 0.95,
+          "brand": 1.22
+        }
+      }
+    },
+    "arroz": {
+      "name": "Arroz redondo",
+      "unit": "kg",
+      "packSize": 1.0,
+      "prices": {
+        "Mercadona": {
+          "white": 1.32,
+          "brand": 1.65
+        },
+        "Consum": {
+          "white": 1.36,
+          "brand": 1.7
+        },
+        "Carrefour": {
+          "white": 1.39,
+          "brand": 1.78
+        }
+      }
+    },
+    "pasta": {
+      "name": "Macarrones / Espaguetis",
+      "unit": "kg",
+      "packSize": 0.5,
+      "prices": {
+        "Mercadona": {
+          "white": 0.87,
+          "brand": 1.09
+        },
+        "Consum": {
+          "white": 0.9,
+          "brand": 1.12
+        },
+        "Carrefour": {
+          "white": 0.92,
+          "brand": 1.18
+        }
+      }
+    },
+    "lentejas": {
+      "name": "Lenteja pardina",
+      "unit": "kg",
+      "packSize": 1.0,
+      "prices": {
+        "Mercadona": {
+          "white": 2.06,
+          "brand": 2.58
+        },
+        "Consum": {
+          "white": 2.12,
+          "brand": 2.65
+        },
+        "Carrefour": {
+          "white": 2.16,
+          "brand": 2.76
+        }
+      }
+    },
+    "aceite": {
+      "name": "Aceite de oliva virgen extra",
+      "unit": "L",
+      "packSize": 1.0,
+      "prices": {
+        "Mercadona": {
+          "white": 7.79,
+          "brand": 9.74
+        },
+        "Consum": {
+          "white": 8.03,
+          "brand": 10.04
+        },
+        "Carrefour": {
+          "white": 8.19,
+          "brand": 10.48
+        }
+      }
+    },
+    "patatas": {
+      "name": "Patatas malla",
+      "unit": "kg",
+      "packSize": 3.0,
+      "prices": {
+        "Mercadona": {
+          "white": 3.82,
+          "brand": 4.77
+        },
+        "Consum": {
+          "white": 3.94,
+          "brand": 4.92
+        },
+        "Carrefour": {
+          "white": 4.02,
+          "brand": 5.15
+        }
+      }
+    },
+    "tomate": {
+      "name": "Tomate triturado / ensalada",
+      "unit": "kg",
+      "packSize": 0.8,
+      "prices": {
+        "Mercadona": {
+          "white": 1.13,
+          "brand": 1.41
+        },
+        "Consum": {
+          "white": 1.16,
+          "brand": 1.45
+        },
+        "Carrefour": {
+          "white": 1.18,
+          "brand": 1.51
+        }
+      }
+    },
+    "cebolla": {
+      "name": "Cebolla malla",
+      "unit": "kg",
+      "packSize": 1.0,
+      "prices": {
+        "Mercadona": {
+          "white": 1.42,
+          "brand": 1.77
+        },
+        "Consum": {
+          "white": 1.46,
+          "brand": 1.82
+        },
+        "Carrefour": {
+          "white": 1.49,
+          "brand": 1.91
+        }
+      }
+    },
+    "pan": {
+      "name": "Pan de molde integral",
+      "unit": "ud",
+      "packSize": 1,
+      "prices": {
+        "Mercadona": {
+          "white": 1.37,
+          "brand": 1.71
+        },
+        "Consum": {
+          "white": 1.41,
+          "brand": 1.76
+        },
+        "Carrefour": {
+          "white": 1.44,
+          "brand": 1.84
+        }
+      }
+    },
+    "yogur": {
+      "name": "Yogur natural pack",
+      "unit": "ud",
+      "packSize": 4,
+      "prices": {
+        "Mercadona": {
+          "white": 1.23,
+          "brand": 1.54
+        },
+        "Consum": {
+          "white": 1.26,
+          "brand": 1.57
+        },
+        "Carrefour": {
+          "white": 1.29,
+          "brand": 1.65
+        }
+      }
+    }
+  }
+}
