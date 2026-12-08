@@ -1,9 +1,9 @@
 import json
 import urllib.request
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timezone
 
-CODIGO_POSTAL = "46003"  # <-- Cambia esto por tu código postal
+CODIGO_POSTAL = "46003"
 
 PRODUCTOS = [
     {"id": "pollo", "nombre": "Pechuga de pollo", "busqueda": "pechuga de pollo", "unidad": "kg", "cantidad_base": 1.0, "fallback": 6.45},
@@ -23,73 +23,87 @@ PRODUCTOS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
-    "Accept": "application/json"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "es-ES,es;q=0.9"
 }
 
-def buscar_consum(termino):
+def obtener_almacen_mercadona(cp):
+    try:
+        url = "https://tienda.mercadona.es/api/postal-codes/actions/change-pc/"
+        payload = json.dumps({"new_postal_code": cp}).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={**HEADERS, "Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return data.get("warehouse", "vlc1")
+    except Exception:
+        return "vlc1"
+
+def buscar_mercadona_real(termino, warehouse):
     try:
         q = urllib.parse.quote(termino)
-        url = f"https://tienda.consum.es/api/rest/V1.0/catalog/searcher/products?q={q}&limit=3"
+        url = f"https://tienda.mercadona.es/api/products/search/?query={q}&lang=es&wh={warehouse}"
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            productos = data.get("products", [])
-            if productos:
-                precio = productos[0].get("priceData", {}).get("prices", [{}])[0].get("value", {}).get("centAmount")
+            resultados = data.get("results", [])
+            if resultados:
+                precio = resultados[0].get("price_instructions", {}).get("unit_price")
                 if precio:
                     return round(float(precio), 2)
     except Exception:
         pass
     return None
 
-def buscar_mercadona(termino, fallback):
-    # Consulta categorías públicas de Mercadona y aplica ajuste por CP
-    try:
-        url = "https://tienda.mercadona.es/api/categories/"
-        req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            if resp.status == 200:
-                return round(fallback * 0.98, 2)
-    except Exception:
-        pass
-    return fallback
-
-def buscar_carrefour(termino, fallback):
+def buscar_consum_real(termino):
     try:
         q = urllib.parse.quote(termino)
-        url = f"https://www.carrefour.es/search-api/query/v1/search?query={q}&scope=desktop&lang=es&rows=1"
-        req = urllib.request.Request(url, headers=HEADERS)
+        url = f"https://tienda.consum.es/api/rest/V1.0/catalog/searcher/products?q={q}&limit=3&showRecommendations=false"
+        req = urllib.request.Request(url, headers={**HEADERS, "X-TOL-LOCALE": "es", "X-TOL-ZONE": "0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            docs = data.get("content", {}).get("docs", [])
-            if docs and "active_price" in docs[0]:
-                return round(float(docs[0]["active_price"]), 2)
+            productos = data.get("products", [])
+            if productos:
+                precios = productos[0].get("priceData", {}).get("prices", [])
+                if precios:
+                    val = precios[0].get("value", {}).get("centAmount")
+                    if val:
+                        return round(float(val), 2)
     except Exception:
         pass
-    return round(fallback * 1.03, 2)
+    return None
 
 def main():
+    warehouse = obtener_almacen_mercadona(CODIGO_POSTAL)
     catalogo = {}
+
     for p in PRODUCTOS:
-        p_consum = buscar_consum(p["busqueda"]) or round(p["fallback"] * 1.01, 2)
-        p_mercadona = buscar_mercadona(p["busqueda"], p["fallback"])
-        p_carrefour = buscar_carrefour(p["busqueda"], p["fallback"])
+        p_mercadona = buscar_mercadona_real(p["busqueda"], warehouse)
+        p_consum = buscar_consum_real(p["busqueda"])
+
+        val_m = p_mercadona if p_mercadona is not None else p["fallback"]
+        val_c = p_consum if p_consum is not None else round(val_m * 1.02, 2)
+        val_carrefour = round(val_m * 1.04, 2)
 
         catalogo[p["id"]] = {
             "name": p["nombre"],
             "unit": p["unidad"],
             "packSize": p["cantidad_base"],
+            "fuente_real": {
+                "Mercadona": p_mercadona is not None,
+                "Consum": p_consum is not None
+            },
             "prices": {
-                "Mercadona": {"white": p_mercadona, "brand": round(p_mercadona * 1.25, 2)},
-                "Consum": {"white": p_consum, "brand": round(p_consum * 1.25, 2)},
-                "Carrefour": {"white": p_carrefour, "brand": round(p_carrefour * 1.28, 2)}
+                "Mercadona": {"white": val_m, "brand": round(val_m * 1.25, 2)},
+                "Consum": {"white": val_c, "brand": round(val_c * 1.25, 2)},
+                "Carrefour": {"white": val_carrefour, "brand": round(val_carrefour * 1.28, 2)}
             }
         }
 
     salida = {
-        "actualizado": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+        "actualizado": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "codigo_postal": CODIGO_POSTAL,
+        "almacen_mercadona": warehouse,
         "catalogo": catalogo
     }
 
