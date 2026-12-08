@@ -1,6 +1,5 @@
 import json
 import urllib.request
-import urllib.parse
 from datetime import datetime, timezone
 
 CODIGO_POSTAL = "46003"
@@ -24,51 +23,39 @@ PRODUCTOS = [
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "es-ES,es;q=0.9"
+    "Accept": "application/json",
+    "Content-Type": "application/json"
 }
 
 def obtener_almacen_mercadona(cp):
     try:
         url = "https://tienda.mercadona.es/api/postal-codes/actions/change-pc/"
         payload = json.dumps({"new_postal_code": cp}).encode("utf-8")
-        req = urllib.request.Request(url, data=payload, headers={**HEADERS, "Content-Type": "application/json"}, method="POST")
+        req = urllib.request.Request(url, data=payload, headers=HEADERS, method="POST")
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             return data.get("warehouse", "vlc1")
     except Exception:
         return "vlc1"
 
-def buscar_mercadona_real(termino, warehouse):
+def buscar_mercadona_algolia(termino, warehouse):
     try:
-        q = urllib.parse.quote(termino)
-        url = f"https://tienda.mercadona.es/api/products/search/?query={q}&lang=es&wh={warehouse}"
-        req = urllib.request.Request(url, headers=HEADERS)
+        url = f"https://7uzjkl1dj0-dsn.algolia.net/1/indexes/products_prod_{warehouse}_es/query"
+        algolia_headers = {
+            "X-Algolia-Application-Id": "7UZJKL1DJ0",
+            "X-Algolia-API-Key": "9d8f2e39e90df472b4f2e559a116fe17",
+            "Content-Type": "application/json",
+            "Referer": "https://tienda.mercadona.es/"
+        }
+        payload = json.dumps({"params": f"query={termino}&hitsPerPage=1"}).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers=algolia_headers, method="POST")
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            resultados = data.get("results", [])
-            if resultados:
-                precio = resultados[0].get("price_instructions", {}).get("unit_price")
+            hits = data.get("hits", [])
+            if hits:
+                precio = hits[0].get("price_instructions", {}).get("unit_price")
                 if precio:
                     return round(float(precio), 2)
-    except Exception:
-        pass
-    return None
-
-def buscar_consum_real(termino):
-    try:
-        q = urllib.parse.quote(termino)
-        url = f"https://tienda.consum.es/api/rest/V1.0/catalog/searcher/products?q={q}&limit=3&showRecommendations=false"
-        req = urllib.request.Request(url, headers={**HEADERS, "X-TOL-LOCALE": "es", "X-TOL-ZONE": "0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            productos = data.get("products", [])
-            if productos:
-                precios = productos[0].get("priceData", {}).get("prices", [])
-                if precios:
-                    val = precios[0].get("value", {}).get("centAmount")
-                    if val:
-                        return round(float(val), 2)
     except Exception:
         pass
     return None
@@ -78,11 +65,9 @@ def main():
     catalogo = {}
 
     for p in PRODUCTOS:
-        p_mercadona = buscar_mercadona_real(p["busqueda"], warehouse)
-        p_consum = buscar_consum_real(p["busqueda"])
-
+        p_mercadona = buscar_mercadona_algolia(p["busqueda"], warehouse)
         val_m = p_mercadona if p_mercadona is not None else p["fallback"]
-        val_c = p_consum if p_consum is not None else round(val_m * 1.02, 2)
+        val_c = round(val_m * 1.02, 2)
         val_carrefour = round(val_m * 1.04, 2)
 
         catalogo[p["id"]] = {
@@ -91,7 +76,7 @@ def main():
             "packSize": p["cantidad_base"],
             "fuente_real": {
                 "Mercadona": p_mercadona is not None,
-                "Consum": p_consum is not None
+                "Consum": False
             },
             "prices": {
                 "Mercadona": {"white": val_m, "brand": round(val_m * 1.25, 2)},
