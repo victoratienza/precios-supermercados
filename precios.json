@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16 07:44 UTC",
+  "actualizado": "2026-12-17 07:45 UTC",
   "codigo_postal": "46003",
   "almacen_mercadona": "vlc1",
   "catalogo": {
@@ -197,16 +197,16 @@
       },
       "prices": {
         "Mercadona": {
-          "white": 4.0,
-          "brand": 5.0
+          "white": 11.0,
+          "brand": 13.75
         },
         "Consum": {
-          "white": 4.08,
-          "brand": 5.1
+          "white": 11.22,
+          "brand": 14.03
         },
         "Carrefour": {
-          "white": 4.16,
-          "brand": 5.32
+          "white": 11.44,
+          "brand": 14.64
         }
       }
     },
